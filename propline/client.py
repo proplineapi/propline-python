@@ -2071,6 +2071,39 @@ class PropLine:
             params["event_id"] = event_id
         return self._request("GET", f"/sports/{sport}/lineups", params=params)
 
+    def get_player_ids(
+        self,
+        sport: str = "basketball_nba",
+        team: str | None = None,
+        search: str | None = None,
+    ) -> dict:
+        """
+        Player id crosswalk (free tier, NBA): every active player with our
+        ``player_id`` (same as on odds outcomes), ``nba_person_id`` and
+        ``espn_athlete_id`` (null unless team + name match one player on
+        each side). Refreshed daily.
+
+        Args:
+            sport: basketball_nba.
+            team: Optional team name or abbreviation (e.g. "BOS").
+            search: Optional name substring.
+
+        Returns:
+            Dict with sport, count, espn_matched, updated_at and players
+            (list of {player_id, name, team, team_abbr, nba_person_id,
+            espn_athlete_id, updated_at}).
+
+        Example:
+            >>> ids = client.get_player_ids("basketball_nba")
+            >>> espn = {p["player_id"]: p["espn_athlete_id"] for p in ids["players"]}
+        """
+        params: dict = {}
+        if team:
+            params["team"] = team
+        if search:
+            params["search"] = search
+        return self._request("GET", f"/sports/{sport}/players/ids", params=params)
+
     def get_lineup_history(
         self,
         sport: str,

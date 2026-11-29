@@ -685,6 +685,17 @@ client.get_tracked_bet(bet_id)
 client.untrack_bet(bet_id)
 ```
 
+### Share a bet slip
+
+One public link instead of a screenshot: stake, to win, live score and the
+player's stat so far vs the line, then won/lost/push.
+
+```python
+slip = client.create_slip(title="Sunday card")   # your open tracked bets
+print(slip["url"])                                # https://prop-line.com/slip/...
+client.get_slip(slip["slip_id"])                  # live status, no key needed
+```
+
 Sending the same `ref` again returns the bet already held. A bet that cannot be
 matched comes back `status: "rejected"` with a `reason` and is not stored.
 

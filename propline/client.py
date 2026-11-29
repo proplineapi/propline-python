@@ -3060,6 +3060,43 @@ class PropLine:
             params["before_id"] = before_id
         return self._request("GET", f"/records/{handle}", params=params)
 
+    def create_slip(
+        self, bet_ids: list[int] | None = None, title: str | None = None
+    ) -> dict:
+        """
+        Make a public share link for some of your tracked bets.
+
+        ``bet_ids`` omitted = your open bets (newest 20). Returns
+        ``slip_id``, ``url`` (prop-line.com/slip/{slip_id}), ``title`` and
+        ``bet_ids``. Up to 20 bets per slip. Hobby+.
+        """
+        body: dict[str, Any] = {}
+        if bet_ids is not None:
+            body["bet_ids"] = bet_ids
+        if title is not None:
+            body["title"] = title
+        return self._request("POST", "/slips", json=body)
+
+    def list_slips(self) -> list[dict]:
+        """Your shared slips, newest first."""
+        return self._request("GET", "/slips")
+
+    def delete_slip(self, slip_id: str) -> None:
+        """Take a share link down. The bets themselves are untouched."""
+        self._request("DELETE", f"/slips/{slip_id}")
+
+    def get_slip(self, slip_id: str) -> dict:
+        """
+        A shared slip with live status. No paid plan needed.
+
+        Returns ``title``, ``summary`` (``bets``, ``open``, ``won``,
+        ``lost``, ``push_or_void``, ``staked``, ``to_win``, ``profit``)
+        and ``bets``; each leg carries ``game`` (score, ``period``,
+        ``clock``) and, while live, ``progress`` (``stat_label``,
+        ``value``, ``line``). Cached 30 seconds.
+        """
+        return self._request("GET", f"/slips/{slip_id}")
+
     def price_parlay(
         self, legs: list[dict], price: int | None = None, devig: str | None = None
     ) -> dict:

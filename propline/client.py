@@ -208,6 +208,7 @@ class PropLine:
         include_book_ids: bool = False,
         include_depth: bool = False,
         include_restricted: bool = False,
+        include_fees: bool = False,
     ) -> dict | list[dict]:
         """
         Get current odds. If event_id is provided, returns odds for that event
@@ -253,6 +254,13 @@ class PropLine:
                 the book has nothing further or we do not read depth for
                 that book (sportsbooks). Omitted from the response unless
                 requested. PropLine-specific (``includeDepth=true``).
+            include_fees: When True, every outcome of an exchange or
+                prediction market (Kalshi, Polymarket, Polymarket US, Novig,
+                ProphetX, Matchbook, Smarkets, Betfair Exchange, SX Bet,
+                BetDEX) carries ``price_after_fees`` — the American price a
+                retail taker actually gets after that venue's published fee
+                — and its bookmaker block carries ``fee_rule``. ``price``
+                stays gross. PropLine-specific (``includeFees=true``).
             include_restricted: When True, PrizePicks projections marked
                 over-only also return their Under leg, and every PrizePicks
                 outcome carries ``allowed_wager_types`` (``"over"`` or
@@ -380,6 +388,8 @@ class PropLine:
             params["includeDepth"] = "true"
         if include_restricted:
             params["includeRestricted"] = "true"
+        if include_fees:
+            params["includeFees"] = "true"
 
         if event_id is not None:
             return self._request("GET", f"/sports/{sport}/events/{event_id}/odds", params=params)

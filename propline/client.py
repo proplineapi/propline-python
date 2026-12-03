@@ -1788,7 +1788,12 @@ class PropLine:
             "GET", "/markets/resolution-summary", params={"days": days}
         )
 
-    def get_event_ids(self, sport: str) -> list[dict]:
+    def get_event_ids(
+        self,
+        sport: str,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> list[dict]:
         """
         Event id crosswalk for one sport (free tier).
 
@@ -1800,6 +1805,10 @@ class PropLine:
 
         Args:
             sport: Sport key (e.g. "baseball_mlb").
+            from_date: Optional start date, YYYY-MM-DD (UTC), sent as
+                ``from``. With ``to_date``, lists past events; the span
+                may be up to 400 days.
+            to_date: Optional end date, YYYY-MM-DD (UTC), sent as ``to``.
 
         Returns:
             List of dicts with: id, commence_time, home_team, away_team,
@@ -1811,7 +1820,12 @@ class PropLine:
             >>> for e in client.get_event_ids("baseball_mlb"):
             ...     print(e["id"], e["mlb_game_pk"], list(e["books"]))
         """
-        return self._request("GET", f"/sports/{sport}/ids")
+        params = {"from": from_date, "to": to_date}
+        return self._request(
+            "GET",
+            f"/sports/{sport}/ids",
+            params={k: v for k, v in params.items() if v is not None} or None,
+        )
 
     def lookup_event_ids(
         self,

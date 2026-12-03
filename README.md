@@ -399,6 +399,9 @@ sportsbook's own event ids.
 for e in client.get_event_ids("baseball_mlb"):
     print(e["id"], e["espn_event_id"], e["mlb_game_pk"],
           {k: v["event_id"] for k, v in e["books"].items()})
+
+# Past season: pass a date range (YYYY-MM-DD, UTC, up to 400 days)
+client.get_event_ids("basketball_nba", from_date="2025-10-01", to_date="2026-06-30")
 ```
 
 ### Sportsbook accuracy report (free)

@@ -23,7 +23,7 @@ class Bookmaker:
     PRIZEPICKS = "prizepicks"
 
 
-__version__ = "0.84.0"
+__version__ = "0.85.0"
 __all__ = [
     "PropLine",
     "Bookmaker",

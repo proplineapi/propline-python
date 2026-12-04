@@ -2054,7 +2054,12 @@ class PropLine:
 
     def get_event_plays(self, event_id: int | str, sport: str = "basketball_nba") -> dict:
         """
-        Play-by-play for one NBA or NHL game (free tier).
+        Play-by-play for one NBA, NHL, NFL or college football game (free tier).
+
+        Pass ``sport="football_nfl"`` or ``"football_ncaaf"`` for football:
+        every ESPN play with ``participants`` (``espn:{athleteId}`` + role:
+        passer, rusher, receiver, tackler, ...), down, distance, yard line,
+        yards and score.
 
         Pass ``sport="hockey_nhl"`` for the NHL: every event (goals, shots,
         blocks, faceoffs, hits, penalties) with ``nhl:{playerId}`` ids, rink

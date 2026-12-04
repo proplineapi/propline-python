@@ -2052,6 +2052,25 @@ class PropLine:
             params["player"] = player
         return self._request("GET", f"/sports/{sport}/injuries/history", params=params)
 
+    def get_event_plays(self, event_id: int | str, sport: str = "basketball_nba") -> dict:
+        """
+        NBA play-by-play for one game (free tier, 2019-20 season on).
+
+        Every play from the NBA's own feed: stable ``id``, ``period``,
+        ``clock``, ``elapsed_seconds``, ``type``, ``player_id``
+        (``nba:{personId}``) and the score. Shots carry ``shot_result``,
+        ``points``, ``shot_distance``, ``x``/``y``, ``assist_player_id`` and
+        ``block_player_id``; fouls carry ``foul_drawn_player_id``; free throws
+        carry ``free_throw_number`` / ``free_throws_awarded``. Also returns
+        ``players``, ``starters`` and per play ``on_court`` (five ids per team
+        after that play) with ``on_court_verified``.
+
+        Example:
+            >>> g = client.get_event_plays(852580)
+            >>> shots = [p for p in g["plays"] if p["type"] in ("2pt", "3pt")]
+        """
+        return self._request("GET", f"/sports/{sport}/events/{event_id}/plays")
+
     def get_lineups(
         self,
         sport: str,

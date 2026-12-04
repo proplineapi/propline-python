@@ -439,7 +439,7 @@ for c in h["changes"]:
     print(c["changed_at"], c["player_name"], c["old_role"], "->", c["new_role"])
 ```
 
-### NBA play-by-play (free)
+### NBA and NHL play-by-play (free)
 
 Every play of one NBA game (2019-20 season on): period, clock, player ids,
 shots with assist and blocker, fouls, free throws, substitutions, starters,
@@ -451,6 +451,11 @@ print(g["starters"], g["on_court_verified"])
 for p in g["plays"]:
     if p.get("block_player_id"):
         print(p["period"], p["clock"], p["player_id"], "blocked by", p["block_player_id"])
+
+# NHL: every event, with players on ice from the NHL's shift charts
+h = client.get_event_plays(916687, sport="hockey_nhl")
+goals = [p for p in h["plays"] if p["type"] == "goal"]
+print(goals[0]["player_id"], goals[0]["strength"], goals[0]["on_ice"])
 ```
 
 ### Injury reports (free)

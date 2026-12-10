@@ -2437,9 +2437,13 @@ class PropLine:
             url: HTTPS URL that will receive POSTed events.
             events: Event types to subscribe to. Default: all.
                 Valid values: "line_movement", "resolution", "steam",
-                "market_suspended", "ev", "line_added", "line_pulled",
-                "availability", "stat_update", "play", "game_state",
+                "market_suspended", "market_reopened", "ev", "line_added",
+                "line_pulled", "availability", "stat_update", "play", "game_state",
                 "injury", "lineup", "bet_settled", "bet_regraded".
+                ``market_reopened`` fires when a market sent as
+                ``market_suspended`` is back on the board, even at unchanged
+                prices (``markets[]`` with ``suspended_at`` and current
+                ``price``, ``reopened_at``).
                 ``bet_settled`` / ``bet_regraded`` carry the result of a
                 bet registered with :meth:`track_bets` (``bet_id``, ``ref``,
                 ``result``, ``payout``, ``profit``, ``legs``; a regrade

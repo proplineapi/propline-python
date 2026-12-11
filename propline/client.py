@@ -643,13 +643,19 @@ class PropLine:
         self,
         sport: str,
         days_from: int = 3,
+        date_from: str | None = None,
+        date_to: str | None = None,
     ) -> list[dict]:
         """
-        Get game scores and status for recent events.
+        Get game scores and status for recent events, or any past range.
 
         Args:
             sport: Sport key (e.g. "baseball_mlb")
-            days_from: Number of days back to include (default: 3)
+            days_from: Number of days back to include (default: 3, max 30)
+            date_from: First day, YYYY-MM-DD (UTC). Reads past seasons
+                (college football back to 2016). Overrides days_from.
+            date_to: Last day, YYYY-MM-DD (UTC), inclusive. At most 31 days
+                per call with date_from.
 
         Returns:
             List of score dicts with keys: id, sport_key, home_team, away_team,
@@ -662,9 +668,33 @@ class PropLine:
             ...         print(f"{game['away_team']} {game['away_score']}, "
             ...               f"{game['home_team']} {game['home_score']}")
         """
-        return self._request(
-            "GET", f"/sports/{sport}/scores", params={"days_from": days_from}
-        )
+        params: dict = {"days_from": days_from}
+        if date_from:
+            params["date_from"] = date_from
+        if date_to:
+            params["date_to"] = date_to
+        return self._request("GET", f"/sports/{sport}/scores", params=params)
+
+    def get_teams(self, sport: str, search: str | None = None) -> dict:
+        """
+        Team list (free tier): every team with ``team_key`` (same as
+        ``home_team_key`` on events), ``name``, ``team_id`` (same as
+        ``home_team_id``) and ``logo_url``.
+
+        Args:
+            sport: Sport key, e.g. "basketball_ncaab" or "football_ncaaf".
+            search: Optional name or key fragment.
+
+        Returns:
+            Dict with sport, count and teams.
+
+        Example:
+            >>> teams = client.get_teams("basketball_ncaab")
+        """
+        params: dict = {}
+        if search:
+            params["search"] = search
+        return self._request("GET", f"/sports/{sport}/teams", params=params)
 
     def get_dfs_payouts(
         self,
@@ -2133,20 +2163,19 @@ class PropLine:
         search: str | None = None,
     ) -> dict:
         """
-        Player id crosswalk (free tier, NBA): every active player with our
-        ``player_id`` (same as on odds outcomes), ``nba_person_id`` and
-        ``espn_athlete_id`` (null unless team + name match one player on
-        each side). Refreshed daily.
+        Player id crosswalk (free tier, NBA + NFL): every active player with
+        our ``player_id`` (same as on odds outcomes), ``nba_person_id`` (NBA),
+        ``espn_athlete_id``, ``jersey`` and ``position``. Refreshed daily.
 
         Args:
-            sport: basketball_nba.
+            sport: basketball_nba or football_nfl.
             team: Optional team name or abbreviation (e.g. "BOS").
             search: Optional name substring.
 
         Returns:
             Dict with sport, count, espn_matched, updated_at and players
-            (list of {player_id, name, team, team_abbr, nba_person_id,
-            espn_athlete_id, updated_at}).
+            (list of {player_id, name, team, team_abbr, jersey, position,
+            nba_person_id, espn_athlete_id, updated_at}).
 
         Example:
             >>> ids = client.get_player_ids("basketball_nba")

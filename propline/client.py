@@ -2462,6 +2462,7 @@ class PropLine:
         max_ev_pct: float | None = None,
         ev_fair_source: str | None = None,
         batch_max: int | None = None,
+        pregame_only: bool | None = None,
     ) -> dict:
         """
         Register a webhook subscription. Streaming tier only.
@@ -2538,6 +2539,10 @@ class PropLine:
                 price off one book and need to know the instant its
                 number vanishes); 3+ = corroborated late scratches only.
                 Every payload carries ``books_agreeing`` regardless.
+            pregame_only: True stops price events (``line_movement``,
+                ``line_added``, ``line_pulled``, ``market_suspended``,
+                ``market_reopened``, ``availability``) once the event has
+                started. ``resolution`` still arrives.
             min_ev_pct: ``ev`` only — minimum EV% (0-100) to deliver.
                 Unset uses 1.
             max_ev_pct: ``ev`` only — maximum EV% to deliver (drops
@@ -2597,6 +2602,8 @@ class PropLine:
             body["ev_fair_source"] = ev_fair_source
         if batch_max is not None:
             body["batch_max"] = batch_max
+        if pregame_only is not None:
+            body["pregame_only"] = pregame_only
         return self._request("POST", "/webhooks", json=body)
 
     def list_webhooks(self) -> list[dict]:
@@ -2624,11 +2631,13 @@ class PropLine:
         max_ev_pct: float | None = None,
         ev_fair_source: str | None = None,
         batch_max: int | None = None,
+        pregame_only: bool | None = None,
         active: bool | None = None,
     ) -> dict:
         """Update fields on a webhook. Only supplied fields are changed.
 
         ``min_ev_pct`` / ``max_ev_pct`` apply to ``ev`` events only;
+        ``pregame_only=False`` turns in-play price events back on;
         ``max_ev_pct=0`` clears the cap; ``ev_fair_source=""`` clears the
         anchor override.
         """
@@ -2661,6 +2670,8 @@ class PropLine:
             body["ev_fair_source"] = ev_fair_source
         if batch_max is not None:
             body["batch_max"] = batch_max
+        if pregame_only is not None:
+            body["pregame_only"] = pregame_only
         if active is not None:
             body["active"] = active
         return self._request("PATCH", f"/webhooks/{webhook_id}", json=body)

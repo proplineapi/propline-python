@@ -3239,6 +3239,7 @@ class PropLine:
         event_id: int | str,
         legs: list[dict],
         bookmaker: str = "fanduel",
+        include_estimates: bool = False,
     ) -> dict:
         """
         Price a same-game parlay at the book's own correlated odds.
@@ -3277,6 +3278,11 @@ class PropLine:
                 which overrides the other fields; on betonlineag / lowvig
                 that is Sportcast's settlement id (e.g. MatchWinner_Home).
             bookmaker: "fanduel", "draftkings", "betonlineag", "lowvig" — or "all".
+            include_estimates: with bookmaker="all", add `estimates`:
+                PropLine's own ESTIMATE of the DraftKings parlay price (not
+                a DraftKings price; DraftKings' own is off since
+                2026-12-22). NBA pregame, 2-3 legs. `sgp_price` is None
+                and `reason` says why when there is no estimate.
 
         Returns:
             Dict with `quoted`, `sgp_price` / `sgp_price_decimal`,
@@ -3304,10 +3310,13 @@ class PropLine:
             >>> print(res["sgp_price"], res["independent_price"], res["correlation_factor"])
             592 322 1.6387
         """
+        body: dict = {"bookmaker": bookmaker, "legs": legs}
+        if include_estimates:
+            body["include_estimates"] = True
         return self._request(
             "POST",
             f"/sports/{sport_key}/events/{event_id}/sgp",
-            json={"bookmaker": bookmaker, "legs": legs},
+            json=body,
         )
 
     # ------------------------------------------------------------------

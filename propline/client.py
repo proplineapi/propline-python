@@ -704,6 +704,69 @@ class PropLine:
             params["search"] = search
         return self._request("GET", f"/sports/{sport}/teams", params=params)
 
+    def get_standings(self, sport: str, season: str | None = None) -> dict:
+        """
+        League standings (free tier): record, seed, points for / against,
+        home and road records and streak per team, with the same
+        ``team_key`` and ``team_id`` events carry.
+
+        Args:
+            sport: Sport key, e.g. "football_nfl" or "soccer_epl".
+            season: "2026" or "2026-27". Omit for the current season.
+
+        Returns:
+            Dict with sport, season, updated_at, count and teams.
+
+        Example:
+            >>> table = client.get_standings("basketball_nba")
+        """
+        params: dict = {}
+        if season:
+            params["season"] = season
+        return self._request("GET", f"/sports/{sport}/standings", params=params)
+
+    def get_player_season_stats(
+        self,
+        sport: str,
+        player_name: str,
+        season: str | None = None,
+        season_type: str | None = None,
+        opponent: str | None = None,
+        last: int | None = None,
+    ) -> dict:
+        """
+        One player's season (free tier): per-game averages, totals, real
+        season rates (fg_pct, ops, era, ...) and home / away / last-5 /
+        last-10 splits.
+
+        Args:
+            sport: Sport key, e.g. "basketball_nba".
+            player_name: Player name or player_id.
+            season: "2026" or "2026-27". Omit for the latest season played.
+            season_type: "regular" (default), "preseason", "play_in" or
+                "postseason".
+            opponent: Only games against this team.
+            last: Only the most recent N games (max 100).
+
+        Example:
+            >>> s = client.get_player_season_stats("basketball_nba", "LeBron James")
+            >>> s["averages"]["points"], s["rates"]["fg_pct"]
+        """
+        params: dict = {}
+        if season:
+            params["season"] = season
+        if season_type:
+            params["season_type"] = season_type
+        if opponent:
+            params["opponent"] = opponent
+        if last:
+            params["last"] = last
+        return self._request(
+            "GET",
+            f"/sports/{sport}/players/{quote(player_name, safe='')}/season-stats",
+            params=params,
+        )
+
     def get_dfs_payouts(
         self,
         platform: str = "prizepicks",

@@ -870,6 +870,13 @@ hist = client.get_player_history("baseball_mlb", "mlb:677951",
 ```python
 # Every raw box-score stat, per game, in one call — no fanning out one
 # request per event. Build L5/L10/L20, season splits and charts from these.
+# Season averages, totals, real rates and home / away / last-5 / last-10 splits
+season = client.get_player_season_stats("baseball_mlb", "Aaron Judge")
+print(season["games"], season["rates"]["ops"])
+
+# League standings
+table = client.get_standings("football_nfl")
+
 log = client.get_player_games("baseball_mlb", "Aaron Judge", limit=10)
 
 for g in log["games"]:

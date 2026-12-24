@@ -817,6 +817,10 @@ q = client.price_sgp("baseball_mlb", 150791, [
      "description": "Freddie Freeman"},
 ])
 print(q["quoted"], q["sgp_price"], q["independent_price"], q["correlation_factor"])
+
+# DraftKings' own ready-made parlays for a game, with its real prices (pregame)
+for p in client.get_quick_sgps("basketball_nba", 139523)["parlays"]:
+    print(p["sgp_price"], [leg["label"] for leg in p["legs"]])
 # True 592 322 1.6387
 ```
 

@@ -3281,7 +3281,8 @@ class PropLine:
             include_estimates: with bookmaker="all", add `estimates`:
                 PropLine's own ESTIMATE of the DraftKings parlay price (not
                 a DraftKings price; DraftKings' own is off since
-                2026-12-22). NBA pregame, 2-3 legs. `sgp_price` is None
+                2026-12-22 except the parlays it shows publicly). Pregame:
+                NBA and NFL 2-3 legs, NHL 2 legs. `sgp_price` is None
                 and `reason` says why when there is no estimate.
 
         Returns:
@@ -3318,6 +3319,25 @@ class PropLine:
             f"/sports/{sport_key}/events/{event_id}/sgp",
             json=body,
         )
+
+    def get_quick_sgps(self, sport_key: str, event_id: int | str) -> dict:
+        """
+        DraftKings' own ready-made same-game parlays for a game, with its
+        real prices. Pregame only. Hobby+ gets prices, free gets None.
+
+        Returns:
+            Dict with `count`, `priced_at`, `reason` (why there are none) and
+            `parlays`, shortest price first: each has `legs` (named as /odds
+            names them, plus DraftKings' own `label`; `market` is None for a
+            leg we do not carry), `sgp_price`, `sgp_price_decimal`,
+            `independent_price`, `independent_price_decimal` and
+            `correlation_factor`.
+
+        Example:
+            >>> for p in client.get_quick_sgps("basketball_nba", 139523)["parlays"]:
+            ...     print(p["sgp_price"], [leg["label"] for leg in p["legs"]])
+        """
+        return self._request("GET", f"/sports/{sport_key}/events/{event_id}/sgp/quick")
 
     # ------------------------------------------------------------------
 

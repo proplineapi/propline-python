@@ -434,6 +434,9 @@ for g in r["games"]:
         starters = [p["player_name"] for p in t["players"] if p["role"] == "starter"]
         print(t["team_abbr"], t["status"], starters)
 
+# A past game day's final rosters (NBA from 2023-10-24)
+old = client.get_lineups("basketball_nba", date="2024-01-10")
+
 h = client.get_lineup_history("basketball_nba", days=1)
 for c in h["changes"]:
     print(c["changed_at"], c["player_name"], c["old_role"], "->", c["new_role"])

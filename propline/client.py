@@ -2189,9 +2189,14 @@ class PropLine:
         sport: str,
         team: str | None = None,
         event_id: int | None = None,
+        date: str | None = None,
     ) -> dict:
         """
-        Lineups for NBA, NFL and NHL (free tier).
+        Lineups for NBA, NFL, NHL and soccer (free tier).
+
+        Pass ``date`` or ``event_id`` for a past game's final roster. NBA
+        goes back to 2023-10-24; before 2026-11-22 ``since`` and
+        ``updated_at`` are None, because we did not record when they changed.
 
         NBA: the NBA's own lineups file, every 60 seconds. Five expected
         starters per team, then the confirmed lineup with bench and inactive
@@ -2203,7 +2208,8 @@ class PropLine:
         Args:
             sport: basketball_nba, football_nfl or hockey_nhl.
             team: Optional team name or abbreviation (e.g. "BOS").
-            event_id: Optional PropLine event id.
+            event_id: Optional PropLine event id, past or current.
+            date: Optional past game date, "YYYY-MM-DD" (US-Eastern).
 
         Returns:
             Dict with sport, count and games (list of {event_id, game_date,
@@ -2225,6 +2231,8 @@ class PropLine:
             params["team"] = team
         if event_id is not None:
             params["event_id"] = event_id
+        if date:
+            params["date"] = date
         return self._request("GET", f"/sports/{sport}/lineups", params=params)
 
     def get_player_ids(

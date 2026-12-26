@@ -442,7 +442,7 @@ for c in h["changes"]:
     print(c["changed_at"], c["player_name"], c["old_role"], "->", c["new_role"])
 ```
 
-### Play-by-play: NBA, NHL, NFL, college football (free)
+### Play-by-play: NBA, NHL, MLB, NFL, college football (free)
 
 Every play of one NBA game (2019-20 season on): period, clock, player ids,
 shots with assist and blocker, fouls, free throws, substitutions, starters,
@@ -464,6 +464,14 @@ print(goals[0]["player_id"], goals[0]["strength"], goals[0]["on_ice"])
 f = client.get_event_plays(893830, sport="football_nfl")
 for p in f["plays"][:5]:
     print(p["clock"], p["type"], [(x["role"], x["name"]) for x in p["participants"]])
+
+# MLB: every plate appearance, and every pitch with its real time
+m = client.get_event_plays(208703, sport="baseball_mlb")
+for p in m["plays"][:3]:
+    print(p["period"], p["half"], p["player_name"], p["type"])
+    for e in p["events"]:
+        if e["type"] == "pitch":
+            print("  ", e["wall_time"], e["pitch_name"], e["start_speed"], e["description"])
 ```
 
 ### Injury reports (free)

@@ -3309,6 +3309,52 @@ class PropLine:
             body["devig"] = devig
         return self._request("POST", "/parlay/price", json=body)
 
+    def quote_parlay(
+        self,
+        legs: list[dict],
+        bookmaker: str = "fanduel",
+        max_quote_age: float | None = None,
+    ) -> dict:
+        """
+        A sportsbook's own price for one whole ticket (SGP+): same-game groups
+        and picks from other games together, any sports. The book's answer
+        for that exact ticket, never prices multiplied by PropLine
+        (``price_parlay`` does that).
+
+        Args:
+            legs: 2-15 leg dicts from up to 10 events. Each has ``sport_key``,
+                ``event_id`` and the fields ``price_sgp`` takes (market, name,
+                description, point, period, team, or book_outcome_id). Legs
+                that share an event are a same-game group.
+            bookmaker: "fanduel", "novig", or "all" for both.
+            max_quote_age: oldest stored quote you accept, 2-15 seconds. The
+                same ticket is otherwise shared for 15 seconds.
+
+        Returns:
+            ``events``, ``same_game_groups``, ``quotes`` (one per book:
+            ``quoted``, ``price``, ``price_decimal``, ``independent_price``,
+            ``priced_at``, ``cached``, ``expires_at`` (Novig only), ``legs``),
+            ``errors`` and ``best_bookmaker``. A leg that does not match
+            exactly one selection raises a 422 ``leg_unmatched`` on a
+            single-book call. Hobby+; free sees the legs with prices None.
+
+        Example:
+            >>> res = client.quote_parlay([
+            ...     {"sport_key": "basketball_nba", "event_id": 1026628,
+            ...      "market": "h2h", "name": "Charlotte Hornets"},
+            ...     {"sport_key": "basketball_nba", "event_id": 1026628,
+            ...      "market": "totals", "name": "Over", "point": 193.5},
+            ...     {"sport_key": "basketball_nba", "event_id": 1026629,
+            ...      "market": "h2h", "name": "Brooklyn Nets"},
+            ... ], bookmaker="all")
+            >>> print(res["best_bookmaker"], [q["price"] for q in res["quotes"]])
+            novig [1787, 1883]
+        """
+        body: dict = {"bookmaker": bookmaker, "legs": legs}
+        if max_quote_age is not None:
+            body["max_quote_age"] = max_quote_age
+        return self._request("POST", "/parlay/quote", json=body)
+
     def price_sgp(
         self,
         sport_key: str,

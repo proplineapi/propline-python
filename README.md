@@ -472,6 +472,13 @@ for p in m["plays"][:3]:
     for e in p["events"]:
         if e["type"] == "pitch":
             print("  ", e["wall_time"], e["pitch_name"], e["start_speed"], e["description"])
+
+# EuroLeague / EuroCup: same shape as NBA
+e = client.get_event_plays(1031844, sport="basketball_euroleague")
+
+# Soccer: goals, shots, fouls, corners, cards, substitutions with UTC time
+s = client.get_event_plays(event_id, sport="soccer_epl")
+goals = [p for p in s["plays"] if p.get("scoring_play")]
 ```
 
 ### Injury reports (free)

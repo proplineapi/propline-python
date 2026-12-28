@@ -2155,7 +2155,8 @@ class PropLine:
 
     def get_event_plays(self, event_id: int | str, sport: str = "basketball_nba") -> dict:
         """
-        Play-by-play for one NBA, NHL, MLB, NFL or college football game (free tier).
+        Play-by-play for one NBA, EuroLeague, EuroCup, NHL, MLB, NFL or
+        college football game, or the timed events of a soccer match (free tier).
 
         Pass ``sport="football_nfl"`` or ``"football_ncaaf"`` for football:
         every ESPN play with ``participants`` (``espn:{athleteId}`` + role:
@@ -2171,6 +2172,15 @@ class PropLine:
         blocks, faceoffs, hits, penalties) with ``nhl:{playerId}`` ids, rink
         ``x``/``y``, ``strength`` and ``on_ice`` players per team from the
         NHL's shift charts (``on_ice_matches_strength`` per play).
+
+        Pass ``sport="basketball_euroleague"`` or ``"basketball_eurocup"``:
+        every play with ``euroleague:{code}`` player ids, clock, score, shots
+        with court ``x``/``y``, ``starters`` and ``on_court``.
+
+        Pass a soccer league (``sport="soccer_epl"``): goals, shots with pitch
+        position, fouls, corners, offsides, cards and substitutions, each with
+        the match ``clock``, its UTC ``wall_time`` and ``participants``
+        (``espn:{athleteId}`` + role).
 
         NBA (2019-20 season on):
 

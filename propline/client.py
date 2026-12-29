@@ -210,6 +210,7 @@ class PropLine:
         include_restricted: bool = False,
         include_fees: bool = False,
         include_decided: bool = False,
+        include_volume: bool = False,
     ) -> dict | list[dict]:
         """
         Get current odds. If event_id is provided, returns odds for that event
@@ -267,6 +268,12 @@ class PropLine:
                 box score already settles it (Over passed = won, Under
                 passed = lost). Lines are flagged, never removed.
                 PropLine-specific (``includeDecided=true``).
+            include_volume: When True, Kalshi, Polymarket and Novig markets
+                carry ``traded_volume`` — how much has traded so far, not
+                what you can bet now (that is ``liquidity``). The bookmaker
+                block carries ``traded_volume_unit`` ("usd", or "contracts"
+                of $1 payout on Kalshi) and ``traded_volume_at``.
+                PropLine-specific (``includeVolume=true``).
             include_restricted: When True, PrizePicks projections marked
                 over-only also return their Under leg, and every PrizePicks
                 outcome carries ``allowed_wager_types`` (``"over"`` or
@@ -398,6 +405,8 @@ class PropLine:
             params["includeFees"] = "true"
         if include_decided:
             params["includeDecided"] = "true"
+        if include_volume:
+            params["includeVolume"] = "true"
 
         if event_id is not None:
             return self._request("GET", f"/sports/{sport}/events/{event_id}/odds", params=params)

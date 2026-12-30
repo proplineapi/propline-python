@@ -1015,6 +1015,21 @@ for row in proj["projections"]:
           f"books={row['books_contributing']}")
 ```
 
+### Win probability and prop facts (Hobby+)
+
+```python
+# Each team's chance to win, from the median of 3+ books' moneylines.
+for g in client.get_win_probability("basketball_nba")["events"]:
+    print(g["home_team"], g["home_win_prob"], g["away_team"], g["away_win_prob"])
+
+# The line for a win probability chart.
+chart = client.get_win_probability_history("basketball_nba", 1032290, interval="5m")
+
+# Printable facts about a game's player props. They describe the past.
+for f in client.get_event_facts("basketball_nba", 1035201)["facts"]:
+    print(f["text"])
+```
+
 ### Best line — cross-book line shopping (Hobby+)
 
 ```python

@@ -1562,6 +1562,96 @@ class PropLine:
             params=params,
         )
 
+    def get_win_probability(self, sport: str, event_id: int | str | None = None) -> dict:
+        """
+        Each team's chance to win, before and during the game.
+
+        The betting market's number: every sportsbook's moneyline with its
+        margin removed, then the median across at least three books. Not a
+        model of ours. ``None`` values mean fewer than three books have a
+        fresh price. ``draw_prob`` is filled for soccer.
+
+        Args:
+            sport: Sport key (e.g. "basketball_nba").
+            event_id: One game. Omit for every listed game (``events``).
+
+        Paid tier required (Hobby and above); the free tier sees the games
+        and the books with the numbers blank.
+
+        Example:
+            >>> for g in client.get_win_probability("basketball_nba")["events"]:
+            ...     print(g["home_team"], g["home_win_prob"])
+        """
+        path = f"/sports/{sport}/win-probability" if event_id is None else (
+            f"/sports/{sport}/events/{event_id}/win-probability")
+        return self._request("GET", path)
+
+    def get_win_probability_history(
+        self,
+        sport: str,
+        event_id: int | str,
+        pregame_hours: int | None = None,
+        interval: str | None = None,
+    ) -> dict:
+        """
+        Win probability over time for one game, for a chart (Hobby+).
+
+        Args:
+            pregame_hours: Hours before the start to include (0-168, default 24).
+            interval: Time between in-play points: "30s", "1m" (default),
+                "5m", "15m", "30m" or "1h".
+
+        Returns:
+            Dict with ``points`` (at, in_play, home_win_prob, away_win_prob,
+            draw_prob, books) and ``winner`` once the game is final. A gap
+            means too few books were pricing the game.
+        """
+        params: dict[str, Any] = {}
+        if pregame_hours is not None:
+            params["pregame_hours"] = pregame_hours
+        if interval:
+            params["interval"] = interval
+        return self._request(
+            "GET",
+            f"/sports/{sport}/events/{event_id}/win-probability/history",
+            params=params,
+        )
+
+    def get_event_facts(
+        self,
+        sport: str,
+        event_id: int | str,
+        markets: str | list[str] | None = None,
+        player: str | None = None,
+        limit: int | None = None,
+        per_player: int | None = None,
+    ) -> dict:
+        """
+        Printable facts about a game's player props.
+
+        Today's main line against the player's own box scores: recent games,
+        home or away, against this opponent, and streaks. Facts describe the
+        past; the price already reflects them. Hobby+ (free gets the first 3).
+
+        Example:
+            >>> for f in client.get_event_facts("basketball_nba", 1035201)["facts"]:
+            ...     print(f["text"])
+        """
+        params: dict[str, Any] = {}
+        if markets:
+            params["markets"] = (
+                ",".join(markets) if isinstance(markets, list) else markets
+            )
+        if player:
+            params["player"] = player
+        if limit is not None:
+            params["limit"] = limit
+        if per_player is not None:
+            params["per_player"] = per_player
+        return self._request(
+            "GET", f"/sports/{sport}/events/{event_id}/facts", params=params,
+        )
+
     def get_event_best_line(
         self,
         sport: str,

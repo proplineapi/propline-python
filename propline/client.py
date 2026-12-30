@@ -189,7 +189,11 @@ class PropLine:
             sport: Sport key (e.g. "baseball_mlb", "basketball_nba", "hockey_nhl", "football_nfl")
 
         Returns:
-            List of event objects with keys: id, sport_key, home_team, away_team, commence_time
+            List of event objects with keys: id, sport_key, home_team, away_team, commence_time.
+            Soccer events also carry ``stage`` ("league", "group", "round_of_16",
+            "final", ...), ``round`` (its name as text), ``leg`` / ``legs_total``
+            (two-legged ties) and ``extra_time_possible``. They fill in about a
+            week before kickoff; ``None`` when not known and on other sports.
 
         Example:
             >>> client.get_events("basketball_nba")
@@ -686,7 +690,11 @@ class PropLine:
 
         Returns:
             List of score dicts with keys: id, sport_key, home_team, away_team,
-            commence_time, status (upcoming/in_progress/final), home_score, away_score
+            commence_time, status (upcoming/in_progress/final), home_score, away_score.
+            Soccer rows also carry the stage fields of ``get_events`` plus
+            ``went_to_extra_time``, ``went_to_penalties``,
+            ``regulation_home_score`` and ``regulation_away_score`` (the score
+            after 90 minutes, which books settle on).
 
         Example:
             >>> scores = client.get_scores("baseball_mlb")

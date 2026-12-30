@@ -338,6 +338,11 @@ for game in scores:
               f"{game['home_team']} {game['home_score']}")
 ```
 
+Soccer games also carry `stage`, `round`, `leg`, `legs_total` and
+`extra_time_possible` (on `get_events()` too), plus `went_to_extra_time`,
+`went_to_penalties` and `regulation_home_score` / `regulation_away_score`,
+the score after 90 minutes. A field is `None` when it is not known.
+
 ### Get game context — pitchers, umpire, weather (free)
 
 ```python

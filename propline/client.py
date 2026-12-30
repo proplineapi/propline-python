@@ -211,6 +211,7 @@ class PropLine:
         include_fees: bool = False,
         include_decided: bool = False,
         include_volume: bool = False,
+        line_type: str | list[str] | None = None,
     ) -> dict | list[dict]:
         """
         Get current odds. If event_id is provided, returns odds for that event
@@ -274,6 +275,11 @@ class PropLine:
                 block carries ``traded_volume_unit`` ("usd", or "contracts"
                 of $1 payout on Kalshi) and ``traded_volume_at``.
                 PropLine-specific (``includeVolume=true``).
+            line_type: Keep only these line types: ``"main"``,
+                ``"alternate"``, ``"milestone"`` (a string or a list).
+                ``line_type="main"`` leaves out alternate spreads, totals and
+                team totals and N+ rungs, which are most of a full board.
+                PropLine-specific.
             include_restricted: When True, PrizePicks projections marked
                 over-only also return their Under leg, and every PrizePicks
                 outcome carries ``allowed_wager_types`` (``"over"`` or
@@ -407,6 +413,10 @@ class PropLine:
             params["includeDecided"] = "true"
         if include_volume:
             params["includeVolume"] = "true"
+        if line_type:
+            params["line_type"] = (
+                line_type if isinstance(line_type, str) else ",".join(line_type)
+            )
 
         if event_id is not None:
             return self._request("GET", f"/sports/{sport}/events/{event_id}/odds", params=params)

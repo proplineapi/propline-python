@@ -1993,7 +1993,8 @@ class PropLine:
         return self._request("GET", "/ids/lookup", params={k: v for k, v in params.items() if v is not None})
 
     def get_book_accuracy(
-        self, days: int = 30, sport: str | None = None
+        self, days: int = 30, sport: str | None = None,
+        type: str | None = None,
     ) -> dict:
         """
         Sportsbook accuracy report: how well each book prices player props.
@@ -2007,6 +2008,10 @@ class PropLine:
         Args:
             days: Look-back window, 7-120 (default: 30)
             sport: Optional sport key (e.g. "baseball_mlb") to narrow it.
+            type: "props" (default) or "game_lines": full-game moneylines,
+                spreads and totals in the US leagues. Those rows carry
+                ``lines`` instead of ``props`` and the total is
+                ``total_lines``.
 
         Returns:
             Dict with: days, sport, method, total_props, books (list of
@@ -2023,6 +2028,8 @@ class PropLine:
         params: dict = {"days": days}
         if sport:
             params["sport"] = sport
+        if type:
+            params["type"] = type
         return self._request("GET", "/books/accuracy", params=params)
 
     def get_golf_rounds(

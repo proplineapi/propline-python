@@ -2130,6 +2130,31 @@ class PropLine:
             params["type"] = type
         return self._request("GET", "/books/accuracy", params=params)
 
+    def get_golf_leaderboard(self, tour: str = "pga", event_id: str | int | None = None) -> dict:
+        """
+        This week's golf tournament, live: positions, totals, tee times,
+        groups, and every player's score, par and yardage on each hole.
+        Free tier.
+
+        Hole scores cover the PGA, Korn Ferry and Champions tours; where
+        there are none ``holes_available`` is False. ``seen_at`` on a hole is
+        when PropLine first read the score, not when it was posted.
+
+        Args:
+            tour: One of pga, dp_world, liv, lpga, korn_ferry, champions.
+            event_id: ``espn_event_id`` of another or a past tournament
+                (see get_golf_tournaments).
+
+        Example:
+            >>> b = client.get_golf_leaderboard()
+            >>> p = b["players"][0]
+            >>> p["player_name"], p["total_to_par"], p["rounds"][-1]["holes"][-1:]
+        """
+        params: dict = {"tour": tour}
+        if event_id is not None:
+            params["event_id"] = str(event_id)
+        return self._request("GET", "/golf/leaderboard", params=params)
+
     def get_golf_rounds(
         self,
         player: str,

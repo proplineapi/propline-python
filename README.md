@@ -555,6 +555,16 @@ for b in h["bookmakers"]:
     print(b["key"], b["history_start"], b["props_start"])
 ```
 
+### Live golf leaderboard with hole scores (free)
+
+```python
+board = client.get_golf_leaderboard(tour="pga")
+for p in board["players"][:5]:
+    print(p["position"], p["player_name"], p["total_to_par"], "thru", p["thru"])
+    for h in p["rounds"][-1]["holes"]:
+        print("  hole", h["hole"], h["strokes"], "par", h["par"])
+```
+
 ### Golf round history (free)
 
 Every completed round for every golfer, by tour (pga, dp_world, liv, lpga,
